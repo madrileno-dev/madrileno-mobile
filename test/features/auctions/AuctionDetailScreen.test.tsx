@@ -44,6 +44,24 @@ describe('AuctionDetailScreen', () => {
     expect(await screen.findByText(/by bidder-2/)).toBeTruthy()
   })
 
+  it('loads the bid history again on request, also after a second failure', async () => {
+    let requests = 0
+    server.use(
+      detailHandler,
+      http.get(bidsUrl, () => {
+        requests += 1
+        return requests <= 2
+          ? new HttpResponse(null, { status: 503 })
+          : HttpResponse.json(bidsPageFixture(['019ed9bb-0000-7000-8000-000000000b01'], false))
+      }),
+    )
+    await renderWithProviders(<AuctionDetailScreen auctionId={AUCTION_ID} />)
+    await fireEvent.press(await screen.findByText('Try again'))
+    await waitFor(() => expect(requests).toBe(2))
+    await fireEvent.press(await screen.findByText('Try again'))
+    expect(await screen.findByText(/by bidder-0/)).toBeTruthy()
+  })
+
   it('places a bid from the dialog and toasts success', async () => {
     let posted: unknown = null
     server.use(

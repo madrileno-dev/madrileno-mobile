@@ -286,6 +286,10 @@ Unit tests: jest-expo + React Native Testing Library + MSW (`pnpm test`).
 Handlers are typed against the generated contract, same convention as the
 web. RNTL 14's `render`/`fireEvent` are async — every test awaits them.
 
+Jest also renders every story of the shared components, and
+`pnpm run storybook` shows them in a browser in light and dark. That is
+React Native Web's rendering, so check a screen on the emulator too.
+
 Maestro e2e flows in `.maestro/`:
 
 - `smoke.yml` — launches the app and asserts the login screen; backend-free,
@@ -345,6 +349,9 @@ Deliberate tradeoffs — accept or change them before shipping:
   and `settings` survive `init-project`, `auctions` is the deletable demo.
 - **`app/` is wiring only**: every route file re-exports a screen from
   `src/features/<name>/screens/`; no logic lives in `app/`.
+- **Shared components**: they live in `src/components/`, each with stories that
+  say when to use it. Coding agents look them up with `storybook tools docs`
+  before they write UI.
 - **Tokens, not colors**: style with `bg-card`, `text-primary`, etc. from
   `global.css`, never hard-coded colors, so dark mode and the palette apply
   for free.
@@ -395,6 +402,7 @@ pnpm run sync-contracts
 | `android` / `ios`                                                        | Build and run on the emulator / simulator                                                                                                                                                          |
 | `routes:types`                                                           | `expo customize tsconfig.json` — the only non-dev-server path that generates `.expo/types/router.d.ts`; run it before `typecheck` on a fresh clone or in CI, since those route types are untracked |
 | `typecheck` / `lint` / `format` / `format:check` / `test` / `test:watch` | the gate                                                                                                                                                                                           |
+| `storybook`                                                              | browse the shared components on http://localhost:6006                                                                                                                                              |
 | `e2e`                                                                    | `maestro test .maestro` against a running emulator                                                                                                                                                 |
 | `native:prebuild`                                                        | `expo prebuild --clean` (not named `prebuild`: npm/pnpm would run it automatically as `build`'s pre-hook)                                                                                          |
 | `generate-assets`                                                        | rasterize `assets/icon.svg` / `assets/splash.svg` into the committed PNGs under `assets/generated/`                                                                                                |
@@ -402,7 +410,7 @@ pnpm run sync-contracts
 | `build:preview` / `build:production`                                     | `eas build` with the profile                                                                                                                                                                       |
 | `update:preview` / `update:production`                                   | `eas update --channel … --environment …`                                                                                                                                                           |
 | `sync-contracts`                                                         | vendor the backend-generated contract                                                                                                                                                              |
-| `check-agents`                                                           | check the agent skills, `.agents/workspace.md` and the `.claude/skills` link                                                                                                                       |
+| `check-agents`                                                           | check the agent skills, `.agents/workspace.md`, the `.claude/skills` link and that every shared component has a story                                                                              |
 | `init-project`                                                           | strip the demo                                                                                                                                                                                     |
 
 ## License

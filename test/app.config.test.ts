@@ -1,6 +1,11 @@
 import type { ConfigContext } from 'expo/config'
 import getConfig, { usesCleartext, DEFAULT_API_BASE_URL } from '../app.config'
 
+it('targets iOS and Android only', () => {
+  const config = getConfig({ config: {} } as ConfigContext)
+  expect(config.platforms).toEqual(['ios', 'android'])
+})
+
 describe('usesCleartext', () => {
   it('allows the emulator host alias', () => {
     expect(usesCleartext('http://10.0.2.2:9000', undefined)).toBe(true)

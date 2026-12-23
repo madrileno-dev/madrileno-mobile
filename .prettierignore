@@ -4,6 +4,7 @@ ios
 .expo
 src/contracts
 assets/generated
+storybook-static
 pnpm-lock.yaml
 docs
 .superpowers

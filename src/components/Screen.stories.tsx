@@ -3,10 +3,7 @@ import { Field, FieldInput, FieldLabel } from '@/components/Field'
 import { Screen } from '@/components/Screen'
 import { Text } from '@/components/ui/text'
 
-/**
- * The body of every screen. scroll for content that can outgrow the screen, form
- * for inputs. Lists use FlashList without it.
- */
+/** The body of every screen except a FlashList. scroll: long content. form: has inputs. */
 const meta = preview.meta({
   component: Screen,
   args: { children: <Text>Orders</Text> },

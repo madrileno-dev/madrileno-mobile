@@ -3,8 +3,8 @@ import preview from '../../../.storybook/preview'
 import { Icon } from '@/components/ui/icon'
 
 /**
- * An icon from lucide-react-native, coloured by the theme. An icon that acts goes
- * in a Button of size icon.
+ * An icon from lucide-react-native. One that acts goes in a Button of size icon.
+ * The theme colours it.
  */
 const meta = preview.meta({ component: Icon, args: { as: Package } })
 

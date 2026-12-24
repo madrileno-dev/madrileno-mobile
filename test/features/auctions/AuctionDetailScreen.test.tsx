@@ -131,12 +131,16 @@ describe('AuctionDetailScreen', () => {
     expect(screen.queryByText('Try again')).toBeNull()
   })
 
-  it('keeps the auction already shown when its refresh fails', async () => {
+  it('keeps the auction when its refresh fails, and refreshes it on request', async () => {
     let bidPlaced = false
+    let recovered = false
     server.use(
-      http.get(`${BASE}/v1/auctions/${AUCTION_ID}`, () =>
-        bidPlaced ? new HttpResponse(null, { status: 503 }) : HttpResponse.json(auctionFixture),
-      ),
+      http.get(`${BASE}/v1/auctions/${AUCTION_ID}`, () => {
+        if (!bidPlaced) return HttpResponse.json(auctionFixture)
+        return recovered
+          ? HttpResponse.json({ ...auctionFixture, currentPrice: 200 })
+          : new HttpResponse(null, { status: 503 })
+      }),
       http.get(bidsUrl, () => HttpResponse.json(bidsPageFixture([], false))),
       http.post(bidsUrl, () => {
         bidPlaced = true
@@ -157,6 +161,11 @@ describe('AuctionDetailScreen', () => {
     expect(await screen.findByTestId('stale-banner')).toBeTruthy()
     expect(screen.getByText('Château Margaux 2015')).toBeTruthy()
     expect(screen.queryByTestId('error-state')).toBeNull()
+
+    recovered = true
+    await fireEvent.press(screen.getByText('Try again'))
+    expect(await screen.findByText('€200.00')).toBeTruthy()
+    expect(screen.queryByTestId('stale-banner')).toBeNull()
   })
 
   it('places a bid from the dialog and toasts success', async () => {

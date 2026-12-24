@@ -1,4 +1,7 @@
-/** Starts an action. Its label goes in Text. To open another screen use a router Link. */
+/**
+ * Starts an action. Its label goes in Text. To open another screen wrap it in an expo-router Link
+ * with `asChild`.
+ */
 import { TextClassContext } from '@/components/ui/text'
 import { cn } from '@/lib/utils'
 import { cva, type VariantProps } from 'class-variance-authority'

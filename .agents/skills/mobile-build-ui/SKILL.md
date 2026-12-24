@@ -10,11 +10,11 @@ description: Build or change anything the user sees in this app, such as a scree
    kept to itself:
 
    ```sh
-   git grep -nE '^(export )?function [A-Z]' -- src/features
+   git grep --untracked -nE '^(export )?function [A-Z]' -- src/features
    ```
 
-   Open the file of each one that fits, to see its props, and
-   `git grep "components/<Name>'"` to see it in use.
+   Open the file of each one that fits, to see its props. To see one from the
+   list in use, `git grep` its path.
 
 2. For each piece of the UI take the first of these that fits:
    - an existing component, with the props it has
@@ -23,17 +23,23 @@ description: Build or change anything the user sees in this app, such as a scree
    - a component of another feature: move the part you both need to
      `src/components/` and use it in both places
    - a react-native-reusables primitive:
-     `pnpm dlx @react-native-reusables/cli@0.7.1 add <name>`
+     `yes n | pnpm dlx @react-native-reusables/cli@0.7.1 add <name>`, which keeps
+     the files you already have
    - a new component in `src/features/<feature>/`
 
    Don't add a prop that only one caller needs: two similar components are
    better than one that serves everybody.
 
 3. In a screen, use NativeWind for layout (`flex-row`, `gap-*`, `p-*`). Colours,
-   type and borders come from components. Every screen body is a `Screen`, except
-   a `FlashList`. A screen that loads data uses `Skeleton` or `ListSkeleton`,
-   `EmptyState`, `ErrorState` and `StaleBanner`. The result of an action is a
-   toast: call `toast` from `sonner-native`.
+   type and borders come from components, or from the theme's tokens
+   (`bg-background`) where no component fits. Every screen body is a `Screen`; a
+   `FlashList` goes in a `<View className="flex-1 bg-background">` instead. The
+   result of an action is a toast: call `toast` from `sonner-native`. A screen
+   that loads data shows, for a query:
+   - `isPending`: `ListSkeleton` or `Skeleton`, in a `Screen`
+   - `data === undefined`: `ErrorState`, with `onRetry={() => void refetch()}`
+   - loaded, but empty: `EmptyState`, in a `FlashList` as `ListEmptyComponent`
+   - `isError` while there is data: `StaleBanner` next to the old data
 
 4. When you add or change a component in `src/components/`, start its file with a
    `/** … */` comment that says when to use it and what to use instead, then run

@@ -23,7 +23,13 @@ export function AuctionListScreen() {
     refetch,
   } = useAuctionsInfinite()
 
-  if (isPending) return <ListSkeleton />
+  if (isPending) {
+    return (
+      <Screen>
+        <ListSkeleton />
+      </Screen>
+    )
+  }
   if (data === undefined) {
     return (
       <Screen>

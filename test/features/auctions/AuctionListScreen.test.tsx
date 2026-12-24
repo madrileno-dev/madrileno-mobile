@@ -11,7 +11,9 @@ describe('AuctionListScreen', () => {
   it('renders auctions with price and status', async () => {
     server.use(listHandler)
     await renderWithProviders(<AuctionListScreen />)
+    expect(screen.getByTestId('list-skeleton')).toBeTruthy()
     expect(await screen.findByText('Château Margaux 2015')).toBeTruthy()
+    expect(screen.queryByTestId('list-skeleton')).toBeNull()
     expect(screen.getByText('€150.00')).toBeTruthy()
     expect(screen.getByText('Open')).toBeTruthy()
   })

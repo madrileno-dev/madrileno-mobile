@@ -54,6 +54,14 @@ export const bidTooLowProblem: BidTooLowExtensionError = {
   minAmount: 300,
 }
 
+export function hold() {
+  let release = () => {}
+  const held = new Promise<void>((resolve) => {
+    release = resolve
+  })
+  return { held, release }
+}
+
 export const BASE = 'http://10.0.2.2:9000'
 
 export const listHandler = http.get(`${BASE}/v1/auctions`, () =>

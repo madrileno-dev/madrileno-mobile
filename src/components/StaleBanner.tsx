@@ -6,7 +6,7 @@ import { Text } from '@/components/ui/text'
 
 interface StaleBannerProps {
   message: string
-  onRetry?: (() => void) | undefined
+  onRetry?: () => void
   retrying?: boolean
 }
 

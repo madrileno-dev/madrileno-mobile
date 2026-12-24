@@ -41,7 +41,13 @@ export function AuctionListScreen() {
   const items = data.pages.flatMap((page) => page.items)
   return (
     <View className="flex-1 bg-background">
-      {isError && <StaleBanner message={t('staleBanner')} />}
+      {isError && (
+        <StaleBanner
+          message={t('staleBanner')}
+          onRetry={() => void refetch()}
+          retrying={isFetching}
+        />
+      )}
       <FlashList
         testID="auction-list"
         data={items}

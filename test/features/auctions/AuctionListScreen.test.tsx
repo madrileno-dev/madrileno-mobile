@@ -5,7 +5,7 @@ import { AuctionListScreen } from '@/features/auctions/screens/AuctionListScreen
 import { server } from '../../mswServer'
 import { renderWithProviders } from '../../renderApp'
 import { mockRouter } from '../../setup'
-import { AUCTION_ID, BASE, auctionFixture, auctionsPageFixture, listHandler } from './mocks'
+import { AUCTION_ID, BASE, auctionFixture, auctionsPageFixture, hold, listHandler } from './mocks'
 
 describe('AuctionListScreen', () => {
   it('renders auctions with price and status', async () => {
@@ -69,7 +69,7 @@ describe('AuctionListScreen', () => {
     expect(screen.getByText('Try again')).toBeTruthy()
   })
 
-  it('keeps the cached list and shows a banner when a refetch fails', async () => {
+  it('keeps the cached list when a refetch fails, and refreshes it on request', async () => {
     server.use(listHandler)
     await renderWithProviders(<AuctionListScreen />)
     expect(await screen.findByText('Château Margaux 2015')).toBeTruthy()
@@ -79,5 +79,17 @@ describe('AuctionListScreen', () => {
 
     expect(await screen.findByTestId('stale-banner')).toBeTruthy()
     expect(screen.getByText('Château Margaux 2015')).toBeTruthy()
+
+    const { held, release } = hold()
+    server.use(
+      http.get(`${BASE}/v1/auctions`, async () => {
+        await held
+        return HttpResponse.json(auctionsPageFixture)
+      }),
+    )
+    await fireEvent.press(screen.getByText('Try again'))
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Try again' })).toBeDisabled())
+    release()
+    await waitFor(() => expect(screen.queryByTestId('stale-banner')).toBeNull())
   })
 })

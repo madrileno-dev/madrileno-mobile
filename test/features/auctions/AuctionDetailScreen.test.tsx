@@ -11,6 +11,7 @@ import {
   bidTooLowProblem,
   bidsPageFixture,
   detailHandler,
+  hold,
 } from './mocks'
 
 const bidsUrl = `${BASE}/v1/auctions/${AUCTION_ID}/bids`
@@ -85,6 +86,7 @@ describe('AuctionDetailScreen', () => {
     await fireEvent.press(await screen.findByText('Load more bids'))
     expect(await screen.findByTestId('stale-banner')).toBeTruthy()
     expect(screen.getByText(/by bidder-0/)).toBeTruthy()
+    expect(screen.queryByText('Try again')).toBeNull()
 
     up = true
     await fireEvent.press(screen.getByText('Load more bids'))
@@ -95,14 +97,17 @@ describe('AuctionDetailScreen', () => {
   it('refreshes the bid history on request after its refresh failed', async () => {
     let bidPlaced = false
     let recovered = false
+    const { held, release } = hold()
     server.use(
       detailHandler,
-      http.get(bidsUrl, () => {
+      http.get(bidsUrl, async () => {
         if (!bidPlaced)
-          return HttpResponse.json(bidsPageFixture(['019ed9bb-0000-7000-8000-000000000b01'], false))
-        return recovered
-          ? HttpResponse.json(bidsPageFixture(['019ed9bb-0000-7000-8000-000000000b05'], false, 5))
-          : new HttpResponse(null, { status: 503 })
+          return HttpResponse.json(bidsPageFixture(['019ed9bb-0000-7000-8000-000000000b01'], true))
+        if (!recovered) return new HttpResponse(null, { status: 503 })
+        await held
+        return HttpResponse.json(
+          bidsPageFixture(['019ed9bb-0000-7000-8000-000000000b05'], false, 5),
+        )
       }),
       http.post(bidsUrl, () => {
         bidPlaced = true
@@ -123,8 +128,12 @@ describe('AuctionDetailScreen', () => {
     await openDialogAndBid('200')
     expect(await screen.findByTestId('stale-banner')).toBeTruthy()
 
+    expect(screen.queryByText('Load more bids')).toBeNull()
+
     recovered = true
     await fireEvent.press(screen.getByText('Try again'))
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Try again' })).toBeDisabled())
+    release()
     expect(await screen.findByText(/by bidder-5/)).toBeTruthy()
     expect(screen.queryByText(/by bidder-0/)).toBeNull()
     expect(screen.queryByTestId('stale-banner')).toBeNull()
@@ -134,12 +143,13 @@ describe('AuctionDetailScreen', () => {
   it('keeps the auction when its refresh fails, and refreshes it on request', async () => {
     let bidPlaced = false
     let recovered = false
+    const { held, release } = hold()
     server.use(
-      http.get(`${BASE}/v1/auctions/${AUCTION_ID}`, () => {
+      http.get(`${BASE}/v1/auctions/${AUCTION_ID}`, async () => {
         if (!bidPlaced) return HttpResponse.json(auctionFixture)
-        return recovered
-          ? HttpResponse.json({ ...auctionFixture, currentPrice: 200 })
-          : new HttpResponse(null, { status: 503 })
+        if (!recovered) return new HttpResponse(null, { status: 503 })
+        await held
+        return HttpResponse.json({ ...auctionFixture, currentPrice: 200 })
       }),
       http.get(bidsUrl, () => HttpResponse.json(bidsPageFixture([], false))),
       http.post(bidsUrl, () => {
@@ -164,6 +174,8 @@ describe('AuctionDetailScreen', () => {
 
     recovered = true
     await fireEvent.press(screen.getByText('Try again'))
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Try again' })).toBeDisabled())
+    release()
     expect(await screen.findByText('€200.00')).toBeTruthy()
     expect(screen.queryByTestId('stale-banner')).toBeNull()
   })

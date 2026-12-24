@@ -50,6 +50,8 @@ description: Build or change anything the user sees in this app, such as a scree
 
 Done when:
 
+- after adding, renaming or removing a file in `app/`, you ran
+  `pnpm run routes:types`, or `typecheck` doesn't know the new route
 - after `pnpm run format`, these pass: `pnpm run typecheck`, `pnpm run lint`,
   `pnpm run check-agents` and `pnpm run test`
 - a screen you changed works on the Android emulator (`pnpm run android`), in

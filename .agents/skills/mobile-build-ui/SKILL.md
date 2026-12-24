@@ -39,7 +39,11 @@ description: Build or change anything the user sees in this app, such as a scree
    - `isPending`: `ListSkeleton` or `Skeleton`, in a `Screen`
    - `data === undefined`: `ErrorState`, with `onRetry={() => void refetch()}`
    - loaded, but empty: `EmptyState`, in a `FlashList` as `ListEmptyComponent`
-   - `isError` while there is data: `StaleBanner` next to the old data
+   - `isError` while there is data: `StaleBanner` next to the old data, with
+     `onRetry` unless the screen has pull to refresh
+
+   A new screen gets its header title in the `_layout.tsx` next to its file in
+   `app/`.
 
 4. When you add or change a component in `src/components/`, start its file with a
    `/** … */` comment that says when to use it and what to use instead, then run
@@ -50,8 +54,9 @@ description: Build or change anything the user sees in this app, such as a scree
 
 Done when:
 
-- after adding, renaming or removing a file in `app/`, you ran
-  `pnpm run routes:types`, or `typecheck` doesn't know the new route
+- in a fresh checkout, and after adding, renaming or removing a file in `app/`,
+  you ran `pnpm run routes:types`; without it `typecheck` fails on files you
+  didn't touch or doesn't know the new route
 - after `pnpm run format`, these pass: `pnpm run typecheck`, `pnpm run lint`,
   `pnpm run check-agents` and `pnpm run test`
 - a screen you changed works on the Android emulator (`pnpm run android`), in

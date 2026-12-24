@@ -52,6 +52,33 @@ describe('AuctionListScreen', () => {
     await waitFor(() => expect(requestedOffsets).toEqual([0, PAGE_SIZE]))
   })
 
+  it('requests a failed next page again only on request', async () => {
+    let up = false
+    let nextPageRequests = 0
+    server.use(
+      http.get(`${BASE}/v1/auctions`, ({ request }) => {
+        const offset = Number(new URL(request.url).searchParams.get('offset') ?? '0')
+        if (offset > 0) nextPageRequests += 1
+        return offset === 0 || up
+          ? HttpResponse.json({ ...auctionsPageFixture, offset, total: 2 })
+          : new HttpResponse(null, { status: 503 })
+      }),
+    )
+    await renderWithProviders(<AuctionListScreen />)
+    await screen.findByText('Château Margaux 2015')
+    await fireEvent(screen.getByTestId('auction-list'), 'onEndReached')
+    expect(await screen.findByTestId('stale-banner')).toBeTruthy()
+    await fireEvent(screen.getByTestId('auction-list'), 'onEndReached')
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Try again' })).toBeEnabled())
+    expect(nextPageRequests).toBe(1)
+
+    up = true
+    await fireEvent.press(screen.getByText('Try again'))
+    await waitFor(() => expect(screen.queryByTestId('stale-banner')).toBeNull())
+    await fireEvent(screen.getByTestId('auction-list'), 'onEndReached')
+    await waitFor(() => expect(nextPageRequests).toBe(2))
+  })
+
   it('shows the empty state', async () => {
     server.use(
       http.get(`${BASE}/v1/auctions`, () =>

@@ -60,7 +60,12 @@ describe('AuctionListScreen', () => {
         const offset = Number(new URL(request.url).searchParams.get('offset') ?? '0')
         if (offset > 0) nextPageRequests += 1
         return offset === 0 || up
-          ? HttpResponse.json({ ...auctionsPageFixture, offset, total: 2 })
+          ? HttpResponse.json({
+              items: [{ ...auctionFixture, id: `${AUCTION_ID.slice(0, -1)}${String(offset + 1)}` }],
+              limit: PAGE_SIZE,
+              offset,
+              total: 2,
+            })
           : new HttpResponse(null, { status: 503 })
       }),
     )

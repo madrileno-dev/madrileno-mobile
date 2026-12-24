@@ -42,6 +42,9 @@ description: Build or change anything the user sees in this app, such as a scree
    - `isError` while there is data: `StaleBanner` next to the old data, with
      `onRetry` and `retrying={isFetching}`, also in a list with pull to refresh:
      not everyone can make that gesture
+   - more pages: in `onEndReached`, call `fetchNextPage` only when
+     `hasNextPage && !isFetchingNextPage && !isError`. `FlashList` calls it again
+     after a failure, so without `!isError` the requests never stop
 
    A new screen gets its header title from a `<Stack.Screen name="…">` in the
    `_layout.tsx` of its group, which is `app/(app)/_layout.tsx` for a signed-in

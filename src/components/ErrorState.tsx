@@ -1,3 +1,4 @@
+/** Data that could not be loaded. When older data is still on screen use StaleBanner. */
 import { View } from 'react-native'
 import { useTranslations } from 'use-intl'
 import { Button } from '@/components/ui/button'

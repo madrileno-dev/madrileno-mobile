@@ -1,3 +1,4 @@
+/** A short task or a confirmation over the current screen. A longer flow gets its own screen. */
 import { Icon } from '@/components/ui/icon'
 import { NativeOnlyAnimatedView } from '@/components/ui/native-only-animated-view'
 import { cn } from '@/lib/utils'

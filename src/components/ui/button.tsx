@@ -1,3 +1,4 @@
+/** Starts an action. Its label goes in Text. To open another screen use a router Link. */
 import { TextClassContext } from '@/components/ui/text'
 import { cn } from '@/lib/utils'
 import { cva, type VariantProps } from 'class-variance-authority'

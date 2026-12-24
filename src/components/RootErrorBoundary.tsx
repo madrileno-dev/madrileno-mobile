@@ -1,3 +1,4 @@
+/** What the user sees when a screen throws. Already exported by the root layout. */
 import type { ErrorBoundaryProps } from 'expo-router'
 import { View } from 'react-native'
 import { createTranslator } from 'use-intl/core'

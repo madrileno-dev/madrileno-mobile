@@ -26,10 +26,6 @@ npm-debug.*
 yarn-debug.*
 yarn-error.*
 
-# Storybook
-storybook-static/
-*storybook.log
-
 # macOS
 .DS_Store
 *.pem

@@ -1,3 +1,4 @@
+/** A text control. In a form use FieldInput, which announces the error. */
 import { cn } from '@/lib/utils'
 import { Platform, TextInput } from 'react-native'
 

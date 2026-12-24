@@ -1,3 +1,4 @@
+/** The logo and app name. Already in the main header. */
 import Constants from 'expo-constants'
 import { useColorScheme } from 'nativewind'
 import { View } from 'react-native'

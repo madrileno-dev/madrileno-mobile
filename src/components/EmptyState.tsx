@@ -1,3 +1,4 @@
+/** A list or screen that loaded and has nothing to show. When loading failed use ErrorState. */
 import { View } from 'react-native'
 import { Text } from '@/components/ui/text'
 

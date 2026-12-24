@@ -55,10 +55,9 @@ is `../madrileno-frontend`.
 - Blocks bracketed by `// mobile:auction-block-start` / `-end` are demo wiring
   that `scripts/init-project.mjs` strips — keep the markers accurate.
 - UI: this is **react-native-reusables** (shadcn for React Native) on
-  NativeWind. Use the `mobile-build-ui` skill for every change to how the UI
-  looks: screens compose the components in `src/components/` (`Screen`, `Field`,
-  `EmptyState`, `ErrorState`) and `src/components/ui/` (`Skeleton` and the other
-  primitives), and the skill shows how to look them up. The files in
+  NativeWind. Read `COMPONENTS.md` before you write any markup: it lists the
+  shared components in `src/components/` that screens are composed of. Use the
+  `mobile-build-ui` skill for every change to how the UI looks. The files in
   `src/components/ui/` are vendored (edit freely). Style with tokens (`bg-card`,
   `text-primary`, …), never hard-coded colors, so dark mode and the palette
   (`global.css`) apply. `Field error={…}` (`src/components/Field.tsx`) provides
@@ -75,7 +74,7 @@ is `../madrileno-frontend`.
 Use these skills instead of rebuilding the steps from existing features:
 `mobile-use-api` (sync the contract, call an endpoint, handle its errors, test
 it), `mobile-build-ui` (look up the shared components, build a screen or form
-from them, add one with its stories).
+from them, add one).
 
 # Modes
 

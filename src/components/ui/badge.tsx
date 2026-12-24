@@ -1,3 +1,4 @@
+/** A short status or category. Not pressable; use Button for actions. */
 import { TextClassContext } from '@/components/ui/text'
 import { cn } from '@/lib/utils'
 import { Slot } from '@rn-primitives/slot'

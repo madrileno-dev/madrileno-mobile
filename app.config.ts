@@ -33,7 +33,6 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   ...(easOwner ? { owner: easOwner } : {}),
   scheme,
   version: pkg.version,
-  platforms: ['ios', 'android'],
   orientation: 'portrait',
   userInterfaceStyle: 'automatic',
   icon: './assets/generated/icon.png',

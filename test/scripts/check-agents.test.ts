@@ -4,41 +4,86 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 
-const script = path.resolve(__dirname, '..', '..', 'scripts', 'check-agents.mjs')
+const scripts = path.resolve(__dirname, '..', '..', 'scripts')
 
-function checkRepoWith(...components: string[]) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'check-agents-'))
-  const add = (file: string, text = '') => {
-    fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true })
-    fs.writeFileSync(path.join(root, file), text)
-  }
+let root: string
+
+function add(file: string, text: string) {
+  fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true })
+  fs.writeFileSync(path.join(root, file), text)
+}
+
+function run(script: string) {
+  const { status, stderr } = spawnSync(process.execPath, [path.join(scripts, script), root], {
+    encoding: 'utf-8',
+  })
+  return { status, stderr }
+}
+
+const passes = { status: 0, stderr: '' }
+
+beforeEach(() => {
+  root = fs.mkdtempSync(path.join(os.tmpdir(), 'check-agents-'))
   add('.agents/workspace.md', '---\nrole: mobile\nsummary: A mobile app\n---\n')
   add('.agents/skills/mobile-ship/SKILL.md', '---\nname: mobile-ship\ndescription: Ship it\n---\n')
   fs.mkdirSync(path.join(root, '.claude'))
   fs.symlinkSync('../.agents/skills', path.join(root, '.claude', 'skills'))
-  for (const component of components) add(path.join('src/components', component))
-  const { status, stderr } = spawnSync(process.execPath, [script, root], { encoding: 'utf-8' })
-  fs.rmSync(root, { recursive: true })
-  return { status, stderr }
-}
+})
 
-describe('check-agents stories', () => {
-  it('passes when every component has a story', () => {
-    expect(checkRepoWith('A.tsx', 'A.stories.tsx', 'theme.ts')).toEqual({ status: 0, stderr: '' })
+afterEach(() => fs.rmSync(root, { recursive: true }))
+
+describe('list-components', () => {
+  it('lists each component file with its exports and its description', () => {
+    add(
+      'src/components/ui/card.tsx',
+      '/**\n * One item of a collection.\n * Not a wrapper for a screen.\n */\nimport x from "x"\n\nfunction Card() {}\nfunction CardTitle() {}\n\nexport {\n  Card,\n  CardTitle,\n  type CardProps,\n}\n',
+    )
+    add(
+      'src/components/EmptyState.tsx',
+      '/** A list with nothing to show. */\nexport function EmptyState() {}\nexport const emptyVariants = 1\nexport type Props = object\n',
+    )
+    add('src/components/theme.ts', 'export const theme = 1\n')
+
+    expect(run('list-components.mjs')).toEqual(passes)
+
+    const list = fs.readFileSync(path.join(root, 'COMPONENTS.md'), 'utf-8')
+    expect(list.split('\n').filter((line) => line.startsWith('- '))).toEqual([
+      '- `@/components/EmptyState`: A list with nothing to show. Exports `EmptyState`, `emptyVariants`.',
+      '- `@/components/ui/card`: One item of a collection. Not a wrapper for a screen. Exports `Card`, `CardTitle`.',
+    ])
+  })
+})
+
+describe('check-agents', () => {
+  it('passes when the list is current', () => {
+    add('src/components/A.tsx', '/** The A. */\nexport function A() {}\n')
+    run('list-components.mjs')
+
+    expect(run('check-agents.mjs')).toEqual(passes)
   })
 
-  it('names a component without a story, also in a subfolder', () => {
-    const { status, stderr } = checkRepoWith('A.tsx', 'A.stories.tsx', 'ui/b.tsx')
+  it('passes without a components folder', () => {
+    expect(run('check-agents.mjs')).toEqual(passes)
+  })
+
+  it('names a component without a description, also in a subfolder', () => {
+    add('src/components/A.tsx', '/** The A. */\nexport function A() {}\n')
+    add('src/components/ui/b.tsx', 'export function B() {}\n\n/** Not about B. */\nconst x = 1\n')
+    run('list-components.mjs')
+
+    const { status, stderr } = run('check-agents.mjs')
     expect(status).toBe(1)
-    expect(stderr).toMatch(/src\/components\/ui\/b\.tsx: no story/)
+    expect(stderr).toMatch(/src\/components\/ui\/b\.tsx: /)
     expect(stderr).not.toMatch(/A\.tsx/)
   })
 
-  it('accepts the listed exceptions', () => {
-    expect(checkRepoWith('RootErrorBoundary.tsx')).toEqual({ status: 0, stderr: '' })
-  })
+  it('fails when a component is missing from the list', () => {
+    add('src/components/A.tsx', '/** The A. */\nexport function A() {}\n')
+    run('list-components.mjs')
+    add('src/components/B.tsx', '/** The B. */\nexport function B() {}\n')
 
-  it('passes when the folder does not exist', () => {
-    expect(checkRepoWith()).toEqual({ status: 0, stderr: '' })
+    const { status, stderr } = run('check-agents.mjs')
+    expect(status).toBe(1)
+    expect(stderr).toMatch(/COMPONENTS\.md: .*pnpm run list-components/)
   })
 })

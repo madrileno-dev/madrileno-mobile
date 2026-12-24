@@ -65,16 +65,4 @@ describe('init-project', () => {
 
     expect(grepMarkers(dir)).toBe('')
   })
-
-  it('leaves no auction reference in the stories', () => {
-    const dir = copyRepo()
-    execFileSync('node', [path.join(dir, 'scripts', 'init-project.mjs'), 'acme'], { cwd: dir })
-
-    const stories = fs.globSync('src/components/**/*.stories.tsx', { cwd: dir })
-    expect(stories.length).toBeGreaterThan(0)
-    const mentioning = stories.filter((file) =>
-      /auction/i.test(fs.readFileSync(path.join(dir, file), 'utf-8')),
-    )
-    expect(mentioning).toEqual([])
-  })
 })

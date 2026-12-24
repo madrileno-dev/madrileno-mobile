@@ -1,3 +1,7 @@
+/**
+ * An icon from lucide-react-native. One that acts goes in a Button of size icon. The theme
+ * colours it.
+ */
 import { TextClassContext } from '@/components/ui/text'
 import { cn } from '@/lib/utils'
 import type { LucideIcon, LucideProps } from 'lucide-react-native'

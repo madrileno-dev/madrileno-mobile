@@ -1,3 +1,7 @@
+/**
+ * The body of every screen except a FlashList. Set `scroll` for long content and `form` when
+ * it has inputs.
+ */
 import type { ReactNode } from 'react'
 import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'

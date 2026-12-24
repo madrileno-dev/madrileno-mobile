@@ -4,6 +4,7 @@ import { useTranslations } from 'use-intl'
 import { useInstantFormatter } from '@/api/datetime'
 import { ErrorState } from '@/components/ErrorState'
 import { Screen } from '@/components/Screen'
+import { StaleBanner } from '@/components/StaleBanner'
 import { Badge } from '@/components/ui/badge'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Text } from '@/components/ui/text'
@@ -15,7 +16,7 @@ import { PlaceBidDialog } from './PlaceBidDialog'
 
 export function AuctionDetailScreen({ auctionId }: { auctionId: string }) {
   const t = useTranslations('auction')
-  const { data: auction, isPending, isError, refetch } = useAuction(auctionId)
+  const { data: auction, isPending, isError, isFetching, refetch } = useAuction(auctionId)
   const formatInstant = useInstantFormatter()
   const price = usePriceFormatter()
   const label = useAuctionLabels()
@@ -29,7 +30,7 @@ export function AuctionDetailScreen({ auctionId }: { auctionId: string }) {
       </Screen>
     )
   }
-  if (isError) {
+  if (auction === undefined) {
     return (
       <Screen>
         <ErrorState message={t('detailError')} onRetry={() => void refetch()} />
@@ -55,6 +56,13 @@ export function AuctionDetailScreen({ auctionId }: { auctionId: string }) {
           {auction.producerName} · {auction.bottleCount}× {label.bottleSize(auction.bottleSize)}
         </Text>
         {auction.description != null && <Text>{auction.description}</Text>}
+        {isError && (
+          <StaleBanner
+            message={t('detailStale')}
+            onRetry={() => void refetch()}
+            retrying={isFetching}
+          />
+        )}
         <View className="gap-0.5">
           <Text variant="h4">{price(auction.currentPrice, auction.currency)}</Text>
           <Text variant="muted">

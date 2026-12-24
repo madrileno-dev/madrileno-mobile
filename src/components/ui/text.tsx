@@ -1,3 +1,4 @@
+/** All text. Pick a variant instead of setting size and weight. */
 import { cn } from '@/lib/utils'
 import { Slot } from '@rn-primitives/slot'
 import { cva, type VariantProps } from 'class-variance-authority'

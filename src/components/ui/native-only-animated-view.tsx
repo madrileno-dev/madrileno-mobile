@@ -1,3 +1,4 @@
+/** The enter and exit animation of Dialog. Not for use in screens. */
 import { Platform, Pressable } from 'react-native'
 import Animated from 'react-native-reanimated'
 

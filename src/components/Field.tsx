@@ -1,3 +1,4 @@
+/** Label, control and error of one form input. Every input in a form goes in a Field. */
 import { createContext, useContext, type ComponentProps, type ReactNode } from 'react'
 import { View } from 'react-native'
 import { Input } from '@/components/ui/input'

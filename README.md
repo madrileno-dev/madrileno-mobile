@@ -345,6 +345,10 @@ Deliberate tradeoffs — accept or change them before shipping:
   and `settings` survive `init-project`, `auctions` is the deletable demo.
 - **`app/` is wiring only**: every route file re-exports a screen from
   `src/features/<name>/screens/`; no logic lives in `app/`.
+- **Shared components**: they live in `src/components/`. Each file starts with a
+  comment that says when to use it, and `COMPONENTS.md` collects those comments:
+  coding agents read it before they write UI, and `check-agents` fails when it is
+  out of date.
 - **Tokens, not colors**: style with `bg-card`, `text-primary`, etc. from
   `global.css`, never hard-coded colors, so dark mode and the palette apply
   for free.
@@ -402,7 +406,8 @@ pnpm run sync-contracts
 | `build:preview` / `build:production`                                     | `eas build` with the profile                                                                                                                                                                       |
 | `update:preview` / `update:production`                                   | `eas update --channel … --environment …`                                                                                                                                                           |
 | `sync-contracts`                                                         | vendor the backend-generated contract                                                                                                                                                              |
-| `check-agents`                                                           | check the agent skills, `.agents/workspace.md` and the `.claude/skills` link                                                                                                                       |
+| `list-components`                                                        | write `COMPONENTS.md` from the comments in `src/components/`                                                                                                                                       |
+| `check-agents`                                                           | check the agent skills, `.agents/workspace.md`, the `.claude/skills` link and `COMPONENTS.md`                                                                                                      |
 | `init-project`                                                           | strip the demo                                                                                                                                                                                     |
 
 ## License

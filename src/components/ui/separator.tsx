@@ -1,3 +1,4 @@
+/** A line between groups of content. For space alone use gap classes. */
 import { cn } from '@/lib/utils'
 import * as SeparatorPrimitive from '@rn-primitives/separator'
 

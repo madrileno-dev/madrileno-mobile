@@ -5,5 +5,6 @@ ios
 src/contracts
 assets/generated
 pnpm-lock.yaml
+COMPONENTS.md
 docs
 .superpowers

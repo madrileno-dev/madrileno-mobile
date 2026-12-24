@@ -1,3 +1,4 @@
+/** One item of a collection, or one topic on a screen. Not a wrapper for a whole screen. */
 import { Text, TextClassContext } from '@/components/ui/text'
 import { cn } from '@/lib/utils'
 import { View } from 'react-native'

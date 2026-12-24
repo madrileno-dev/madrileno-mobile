@@ -1,3 +1,7 @@
+/**
+ * Content that is loading for the first time, in the shape it will have. For a list of cards
+ * use ListSkeleton.
+ */
 import { cn } from '@/lib/utils'
 import { useEffect } from 'react'
 import { View } from 'react-native'

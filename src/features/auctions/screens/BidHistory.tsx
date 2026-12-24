@@ -1,6 +1,8 @@
 import { View } from 'react-native'
 import { useTranslations } from 'use-intl'
 import { useInstantFormatter } from '@/api/datetime'
+import { ErrorState } from '@/components/ErrorState'
+import { StaleBanner } from '@/components/StaleBanner'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -10,12 +12,22 @@ import { useBids } from '@/features/auctions/queries'
 
 export function BidHistory({ auctionId }: { auctionId: string }) {
   const t = useTranslations('auction')
-  const { data, isPending, isError, fetchNextPage, hasNextPage, isFetchingNextPage } =
-    useBids(auctionId)
+  const {
+    data,
+    isPending,
+    isError,
+    isRefetchError,
+    refetch,
+    fetchNextPage,
+    hasNextPage,
+    isFetching,
+    isFetchingNextPage,
+  } = useBids(auctionId)
   const formatInstant = useInstantFormatter()
   const price = usePriceFormatter()
   if (isPending) return <Skeleton className="h-12 w-full" />
-  if (isError) return <Text className="text-destructive">{t('bidError')}</Text>
+  if (data === undefined)
+    return <ErrorState message={t('bidError')} onRetry={() => void refetch()} />
   const bids = data.pages.flatMap((page) => page.items)
   return (
     <View className="gap-3">
@@ -34,7 +46,14 @@ export function BidHistory({ auctionId }: { auctionId: string }) {
           </View>
         ))
       )}
-      {hasNextPage && (
+      {isError && (
+        <StaleBanner
+          message={t('bidStale')}
+          onRetry={isRefetchError ? () => void refetch() : undefined}
+          retrying={isFetching}
+        />
+      )}
+      {hasNextPage && !isRefetchError && (
         <Button
           variant="outline"
           size="sm"

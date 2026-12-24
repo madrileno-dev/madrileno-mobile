@@ -62,6 +62,66 @@ describe('AuctionDetailScreen', () => {
     expect(await screen.findByText(/by bidder-0/)).toBeTruthy()
   })
 
+  it('keeps the bids already shown when loading more fails, and loads more on request', async () => {
+    let up = false
+    server.use(
+      detailHandler,
+      http.get(bidsUrl, ({ request }) => {
+        if (!new URL(request.url).searchParams.has('after-id'))
+          return HttpResponse.json(bidsPageFixture(['019ed9bb-0000-7000-8000-000000000b01'], true))
+        return up
+          ? HttpResponse.json(bidsPageFixture(['019ed9bb-0000-7000-8000-000000000b02'], false, 1))
+          : new HttpResponse(null, { status: 503 })
+      }),
+    )
+    await renderWithProviders(<AuctionDetailScreen auctionId={AUCTION_ID} />)
+    await fireEvent.press(await screen.findByText('Load more bids'))
+    expect(await screen.findByTestId('stale-banner')).toBeTruthy()
+    expect(screen.getByText(/by bidder-0/)).toBeTruthy()
+
+    up = true
+    await fireEvent.press(screen.getByText('Load more bids'))
+    expect(await screen.findByText(/by bidder-1/)).toBeTruthy()
+    expect(screen.queryByTestId('stale-banner')).toBeNull()
+  })
+
+  it('refreshes the bid history on load more after its refresh failed', async () => {
+    let bidPlaced = false
+    let recovered = false
+    server.use(
+      detailHandler,
+      http.get(bidsUrl, () => {
+        if (!bidPlaced)
+          return HttpResponse.json(bidsPageFixture(['019ed9bb-0000-7000-8000-000000000b01'], true))
+        return recovered
+          ? HttpResponse.json(bidsPageFixture(['019ed9bb-0000-7000-8000-000000000b05'], false, 5))
+          : new HttpResponse(null, { status: 503 })
+      }),
+      http.post(bidsUrl, () => {
+        bidPlaced = true
+        return HttpResponse.json(
+          {
+            id: '019ed9bb-0000-7000-8000-000000000b05',
+            auctionId: AUCTION_ID,
+            bidderId: '019ed9bb-0000-7000-8000-0000000000bb',
+            amount: 200,
+            createdAt: '2026-06-16T10:00:00Z',
+          },
+          { status: 201 },
+        )
+      }),
+    )
+    await renderWithProviders(<AuctionDetailScreen auctionId={AUCTION_ID} />)
+    expect(await screen.findByText(/by bidder-0/)).toBeTruthy()
+    await openDialogAndBid('200')
+    expect(await screen.findByTestId('stale-banner')).toBeTruthy()
+
+    recovered = true
+    await fireEvent.press(screen.getByText('Load more bids'))
+    expect(await screen.findByText(/by bidder-5/)).toBeTruthy()
+    expect(screen.queryByTestId('stale-banner')).toBeNull()
+  })
+
   it('places a bid from the dialog and toasts success', async () => {
     let posted: unknown = null
     server.use(

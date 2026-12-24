@@ -40,10 +40,13 @@ description: Build or change anything the user sees in this app, such as a scree
    - `data === undefined`: `ErrorState`, with `onRetry={() => void refetch()}`
    - loaded, but empty: `EmptyState`, in a `FlashList` as `ListEmptyComponent`
    - `isError` while there is data: `StaleBanner` next to the old data, with
-     `onRetry` unless the screen has pull to refresh
+     `onRetry` and `retrying={isFetching}`, also in a list with pull to refresh:
+     not everyone can make that gesture
 
-   A new screen gets its header title in the `_layout.tsx` next to its file in
-   `app/`.
+   A new screen gets its header title from a `<Stack.Screen name="…">` in the
+   `_layout.tsx` of its group, which is `app/(app)/_layout.tsx` for a signed-in
+   screen. This also holds for a file in a subfolder (`name="lots/[id]"`): a
+   `_layout.tsx` of its own would add a second header.
 
 4. When you add or change a component in `src/components/`, start its file with a
    `/** … */` comment that says when to use it and what to use instead, then run

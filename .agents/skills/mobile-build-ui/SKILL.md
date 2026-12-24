@@ -18,17 +18,19 @@ description: Build or change anything the user sees in this app, such as a scree
 
 2. For each piece of the UI take the first of these that fits:
    - an existing component, with the props it has
-   - a new variant of an existing component, when the difference is visual and
-     other screens could use it
-   - a component of another feature: move the part you both need to
+   - an existing component with one more prop or variant, when that alone covers
+     the difference: another look, or a part that can be left out
+   - a component of another feature. If it shows that feature's data, import it
+     from there. Otherwise move the part you both need to
      `src/components/` and use it in both places
    - a react-native-reusables primitive:
      `yes n | pnpm dlx @react-native-reusables/cli@0.7.1 add <name>`, which keeps
      the files you already have
    - a new component in `src/features/<feature>/`
 
-   Don't add a prop that only one caller needs: two similar components are
-   better than one that serves everybody.
+   Don't copy a component to change one thing in it. Write a second one when the
+   two differ in structure or behaviour, so that sharing would take several props
+   that only one caller uses.
 
 3. In a screen, use NativeWind for layout (`flex-row`, `gap-*`, `p-*`). Colours,
    type and borders come from components, or from the theme's tokens

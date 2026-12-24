@@ -12,6 +12,7 @@ import { useBids } from '@/features/auctions/queries'
 
 export function BidHistory({ auctionId }: { auctionId: string }) {
   const t = useTranslations('auction')
+  const tError = useTranslations('error')
   const {
     data,
     isPending,
@@ -20,6 +21,7 @@ export function BidHistory({ auctionId }: { auctionId: string }) {
     refetch,
     fetchNextPage,
     hasNextPage,
+    isFetching,
     isFetchingNextPage,
   } = useBids(auctionId)
   const formatInstant = useInstantFormatter()
@@ -46,16 +48,28 @@ export function BidHistory({ auctionId }: { auctionId: string }) {
         ))
       )}
       {isError && <StaleBanner message={t('bidStale')} />}
-      {hasNextPage && (
+      {isRefetchError ? (
         <Button
           variant="outline"
           size="sm"
           className="self-start"
-          onPress={() => void (isRefetchError ? refetch() : fetchNextPage())}
-          disabled={isFetchingNextPage}
+          onPress={() => void refetch()}
+          disabled={isFetching}
         >
-          <Text>{isFetchingNextPage ? t('bidLoadingMore') : t('bidLoadMore')}</Text>
+          <Text>{tError('retry')}</Text>
         </Button>
+      ) : (
+        hasNextPage && (
+          <Button
+            variant="outline"
+            size="sm"
+            className="self-start"
+            onPress={() => void fetchNextPage()}
+            disabled={isFetchingNextPage}
+          >
+            <Text>{isFetchingNextPage ? t('bidLoadingMore') : t('bidLoadMore')}</Text>
+          </Button>
+        )
       )}
     </View>
   )

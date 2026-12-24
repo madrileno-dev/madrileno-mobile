@@ -79,6 +79,7 @@
     "bottleOther": "Other size",
     "startedAt": "started at {price}",
     "detailError": "Couldn’t load this auction — does it exist?",
+    "detailStale": "Couldn’t refresh this auction, so what you see may be out of date.",
     "bidAmountLabel": "Your bid ({currency})",
     "bidAmountPositive": "Bid must be a positive amount",
     "bidAmountInvalid": "Enter an amount, like 120 or 120.50",

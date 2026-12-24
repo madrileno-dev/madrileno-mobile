@@ -4,7 +4,14 @@ import { AuctionDetailScreen } from '@/features/auctions/screens/AuctionDetailSc
 import { server } from '../../mswServer'
 import { renderWithProviders } from '../../renderApp'
 import { mockToast } from '../../setup'
-import { AUCTION_ID, BASE, bidTooLowProblem, bidsPageFixture, detailHandler } from './mocks'
+import {
+  AUCTION_ID,
+  BASE,
+  auctionFixture,
+  bidTooLowProblem,
+  bidsPageFixture,
+  detailHandler,
+} from './mocks'
 
 const bidsUrl = `${BASE}/v1/auctions/${AUCTION_ID}/bids`
 
@@ -85,14 +92,14 @@ describe('AuctionDetailScreen', () => {
     expect(screen.queryByTestId('stale-banner')).toBeNull()
   })
 
-  it('refreshes the bid history on load more after its refresh failed', async () => {
+  it('refreshes the bid history on request after its refresh failed', async () => {
     let bidPlaced = false
     let recovered = false
     server.use(
       detailHandler,
       http.get(bidsUrl, () => {
         if (!bidPlaced)
-          return HttpResponse.json(bidsPageFixture(['019ed9bb-0000-7000-8000-000000000b01'], true))
+          return HttpResponse.json(bidsPageFixture(['019ed9bb-0000-7000-8000-000000000b01'], false))
         return recovered
           ? HttpResponse.json(bidsPageFixture(['019ed9bb-0000-7000-8000-000000000b05'], false, 5))
           : new HttpResponse(null, { status: 503 })
@@ -117,9 +124,39 @@ describe('AuctionDetailScreen', () => {
     expect(await screen.findByTestId('stale-banner')).toBeTruthy()
 
     recovered = true
-    await fireEvent.press(screen.getByText('Load more bids'))
+    await fireEvent.press(screen.getByText('Try again'))
     expect(await screen.findByText(/by bidder-5/)).toBeTruthy()
+    expect(screen.queryByText(/by bidder-0/)).toBeNull()
     expect(screen.queryByTestId('stale-banner')).toBeNull()
+    expect(screen.queryByText('Try again')).toBeNull()
+  })
+
+  it('keeps the auction already shown when its refresh fails', async () => {
+    let bidPlaced = false
+    server.use(
+      http.get(`${BASE}/v1/auctions/${AUCTION_ID}`, () =>
+        bidPlaced ? new HttpResponse(null, { status: 503 }) : HttpResponse.json(auctionFixture),
+      ),
+      http.get(bidsUrl, () => HttpResponse.json(bidsPageFixture([], false))),
+      http.post(bidsUrl, () => {
+        bidPlaced = true
+        return HttpResponse.json(
+          {
+            id: '019ed9bb-0000-7000-8000-000000000b05',
+            auctionId: AUCTION_ID,
+            bidderId: '019ed9bb-0000-7000-8000-0000000000bb',
+            amount: 200,
+            createdAt: '2026-06-16T10:00:00Z',
+          },
+          { status: 201 },
+        )
+      }),
+    )
+    await renderWithProviders(<AuctionDetailScreen auctionId={AUCTION_ID} />)
+    await openDialogAndBid('200')
+    expect(await screen.findByTestId('stale-banner')).toBeTruthy()
+    expect(screen.getByText('Château Margaux 2015')).toBeTruthy()
+    expect(screen.queryByTestId('error-state')).toBeNull()
   })
 
   it('places a bid from the dialog and toasts success', async () => {

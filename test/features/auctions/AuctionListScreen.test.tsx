@@ -84,6 +84,38 @@ describe('AuctionListScreen', () => {
     await waitFor(() => expect(nextPageRequests).toBe(2))
   })
 
+  it('lets a running refresh finish when the end of the list is reached', async () => {
+    const { held, release } = hold()
+    let refreshing = false
+    server.use(
+      http.get(`${BASE}/v1/auctions`, async ({ request }) => {
+        const offset = Number(new URL(request.url).searchParams.get('offset') ?? '0')
+        if (refreshing && offset === 0) await held
+        return HttpResponse.json({
+          items: [
+            {
+              ...auctionFixture,
+              id: `${AUCTION_ID.slice(0, -1)}${String(offset + 1)}`,
+              currentPrice: refreshing ? 200 : 150,
+            },
+          ],
+          limit: PAGE_SIZE,
+          offset,
+          total: 2,
+        })
+      }),
+    )
+    await renderWithProviders(<AuctionListScreen />)
+    expect(await screen.findByText('€150.00')).toBeTruthy()
+
+    refreshing = true
+    await fireEvent(screen.getByTestId('auction-list'), 'onRefresh')
+    await fireEvent(screen.getByTestId('auction-list'), 'onEndReached')
+    release()
+    expect(await screen.findByText('€200.00')).toBeTruthy()
+    expect(screen.queryByText('€150.00')).toBeNull()
+  })
+
   it('shows the empty state', async () => {
     server.use(
       http.get(`${BASE}/v1/auctions`, () =>

@@ -59,7 +59,7 @@ export function AuctionListScreen() {
         refreshing={isFetching && !isFetchingNextPage}
         onRefresh={() => void refetch()}
         onEndReached={() => {
-          if (hasNextPage && !isFetchingNextPage && !isError) void fetchNextPage()
+          if (hasNextPage && !isFetching && !isError) void fetchNextPage()
         }}
         onEndReachedThreshold={0.5}
         ListFooterComponent={

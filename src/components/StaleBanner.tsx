@@ -5,7 +5,9 @@ import { Text } from '@/components/ui/text'
 export function StaleBanner({ message }: { message: string }) {
   return (
     <View className="bg-muted px-4 py-2" testID="stale-banner">
-      <Text variant="muted">{message}</Text>
+      <Text accessibilityRole="alert" accessibilityLiveRegion="polite" className="text-sm">
+        {message}
+      </Text>
     </View>
   )
 }

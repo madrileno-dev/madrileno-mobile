@@ -8,7 +8,13 @@ export function ErrorState({ message, onRetry }: { message: string; onRetry?: ()
   const t = useTranslations('error')
   return (
     <View className="items-center gap-3 py-16" testID="error-state">
-      <Text className="text-destructive text-center">{message}</Text>
+      <Text
+        accessibilityRole="alert"
+        accessibilityLiveRegion="polite"
+        className="text-destructive text-center"
+      >
+        {message}
+      </Text>
       {onRetry !== undefined && (
         <Button variant="outline" onPress={onRetry}>
           <Text>{t('retry')}</Text>

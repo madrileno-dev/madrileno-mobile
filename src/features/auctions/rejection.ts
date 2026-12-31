@@ -29,6 +29,8 @@ export function useRejectionMessage(): (error: PlaceBidError, currency: string) 
         return t('rejectNotStarted')
       case 'result:auction-not-found':
         return t('rejectNotFound')
+      case 'result:account-deleted':
+        return t('rejectAccountDeleted')
       default: {
         const unhandled: never = code
         return unhandled

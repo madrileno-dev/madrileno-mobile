@@ -1,6 +1,7 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react-native'
 import { http, HttpResponse } from 'msw'
 import { AuctionDetailScreen } from '@/features/auctions/screens/AuctionDetailScreen'
+import { registerAuthTokenProvider, tokenStore } from '@/features/auth/tokenStore'
 import { server } from '../../mswServer'
 import { renderWithProviders } from '../../renderApp'
 import { mockToast } from '../../setup'
@@ -8,6 +9,7 @@ import {
   AUCTION_ID,
   BASE,
   auctionFixture,
+  accountDeletedProblem,
   bidTooLowProblem,
   bidsPageFixture,
   detailHandler,
@@ -241,6 +243,23 @@ describe('AuctionDetailScreen', () => {
     expect(
       await screen.findByText(/someone got there first. The minimum is now €300.00/),
     ).toBeTruthy()
+  })
+
+  it('says the account is gone when a deleted account bids, and ends the session', async () => {
+    registerAuthTokenProvider()
+    tokenStore.set({ jwt: 'jwt', refreshToken: AUCTION_ID, email: 'deleted@example.com' })
+    server.use(
+      detailHandler,
+      http.get(bidsUrl, () => HttpResponse.json(bidsPageFixture([], false))),
+      http.post(bidsUrl, () => HttpResponse.json(accountDeletedProblem, { status: 401 })),
+      http.post(`${BASE}/v1/auth/refresh-token`, () =>
+        HttpResponse.json({ status: 401 }, { status: 401 }),
+      ),
+    )
+    await renderWithProviders(<AuctionDetailScreen auctionId={AUCTION_ID} />)
+    await openDialogAndBid('200')
+    expect(await screen.findByText('This account no longer exists.')).toBeTruthy()
+    expect(tokenStore.get()).toBeNull()
   })
 
   it('clears the rejection and amount when the dialog is cancelled and reopened', async () => {

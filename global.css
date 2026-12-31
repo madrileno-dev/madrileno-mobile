@@ -2,6 +2,7 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Design tokens — rebrand by editing the colors here, and in the backend's EmailLayout.scala for e-mails. */
 @layer base {
   :root {
     --background: 0 0% 100%;

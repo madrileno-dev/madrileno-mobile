@@ -68,6 +68,8 @@ is `../madrileno-frontend`.
   (`scroll` for content, `form` for inputs); lists use FlashList.
 - Navigation: typed routes are on — `router.push('/auctions/[id]')` style hrefs
   are checked. New screens need a file in `app/`; deep links follow from it.
+- Later changes of the template that this project was made from come over as the
+  README's "Updating from the template" describes.
 
 # Procedures
 

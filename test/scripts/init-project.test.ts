@@ -6,6 +6,7 @@ import path from 'node:path'
 
 const ROOT = path.resolve(__dirname, '..', '..')
 const COPIED = ['app', 'src', 'test', 'scripts', '.maestro', 'package.json', 'README.md', 'LICENSE']
+const TEMPLATE = 'https://github.com/madrileno-dev/madrileno-mobile.git'
 
 function copyRepo(): string {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'init-project-'))
@@ -15,6 +16,18 @@ function copyRepo(): string {
   }
   return dir
 }
+
+const git = (dir: string, ...args: string[]): string =>
+  execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', ...args], {
+    cwd: dir,
+    encoding: 'utf-8',
+  }).trim()
+
+const init = (dir: string): string =>
+  execFileSync('node', [path.join('scripts', 'init-project.mjs'), 'acme'], {
+    cwd: dir,
+    encoding: 'utf-8',
+  })
 
 function grepMarkers(dir: string): string {
   try {
@@ -64,5 +77,26 @@ describe('init-project', () => {
     expect(pkg.name).toBe('acme-mobile')
 
     expect(grepMarkers(dir)).toBe('')
+  })
+
+  it('pins the template commit that the project starts from, once', () => {
+    const dir = copyRepo()
+    git(dir, 'init', '-q')
+    git(dir, 'remote', 'add', 'origin', TEMPLATE)
+    git(dir, 'commit', '-q', '--allow-empty', '-m', 'template')
+    const pin = `repo=${TEMPLATE}\nref=${git(dir, 'rev-parse', 'HEAD')}\n`
+
+    init(dir)
+    expect(fs.readFileSync(path.join(dir, '.madrileno-ref'), 'utf-8')).toBe(pin)
+
+    git(dir, 'commit', '-q', '--allow-empty', '-m', 'our own')
+    init(dir)
+    expect(fs.readFileSync(path.join(dir, '.madrileno-ref'), 'utf-8')).toBe(pin)
+  })
+
+  it('says that the pin is missing outside a git clone', () => {
+    const dir = copyRepo()
+    expect(init(dir)).toContain('.madrileno-ref')
+    expect(fs.existsSync(path.join(dir, '.madrileno-ref'))).toBe(false)
   })
 })

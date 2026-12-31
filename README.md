@@ -379,6 +379,33 @@ contract:
 pnpm run sync-contracts
 ```
 
+Your colors go into `global.css`. The backend's e-mails can't read them and have
+a copy in `EmailLayout.scala`
+([mailer](https://github.com/madrileno-dev/madrileno/blob/main/docs/mailer.md)):
+change both.
+
+## Updating from the template
+
+`init-project` writes `.madrileno-ref`: the template (`repo=`) and the commit up
+to which you have looked at its changes (`ref=`), at first the one you started
+from. Commit it. The template keeps changing, and the backend's
+[updating-from-upstream guide](https://github.com/madrileno-dev/madrileno/blob/main/docs/updating-from-upstream.md)
+says how those changes come over, one commit at a time. Its script merges them
+into this app too, run from the backend:
+
+```bash
+git clone https://github.com/madrileno-dev/madrileno-mobile ../madrileno-mobile-template
+./scripts/port-template.scala ../my-project-mobile ../madrileno-mobile-template <commit> scripts/ src/api/ src/lib/
+```
+
+- **Merge** `scripts/`, `src/api/`, `src/lib/`, their tests and the configuration.
+- **Port screens and components by hand.** Yours differ from the template's on
+  purpose, so compare what they do, not the files: where the focus goes, what a
+  screen reader announces, contrast in both themes, and what shows while
+  something loads, fails or is out of date.
+- **Generate again**, never merge: the contract (`sync-contracts`) and
+  `COMPONENTS.md` (`list-components`), and the icons (`generate-assets`).
+
 ## Out of scope, and how to add each
 
 - **Push notifications** — `expo-notifications` for the client permission and
